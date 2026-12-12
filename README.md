@@ -2,7 +2,7 @@
 
 **Git for AI agent decisions.** An open standard for immutable, auditable records of what AI agents decide, why they decide it, and what they do, built on the Model Context Protocol (MCP).
 
-> **Status: early draft (v0.1).** The [spec](SPEC.md) and a working Python reference implementation are here. The design is open for feedback. Please open an issue.
+> **Status: early draft (v0.2).** The [spec](SPEC.md) and a working Python reference implementation are here. The design is open for feedback. Please open an issue.
 
 ## Why OALP?
 
@@ -31,6 +31,22 @@ Observability tools trace *calls*. OALP records *decisions*, in a form an audito
 
 Change one word in a past decision and its hash no longer matches. Every later decision points to the old hash, so the edit shows up immediately.
 
+## What `verify` can and cannot prove
+
+| Someone with write access to `.oalp/`... | plain `oalp verify` | with `--expect` | with signing + `--trusted-key` |
+|---|---|---|---|
+| edits one past decision | caught | caught | caught |
+| deletes a decision from the middle | caught | caught | caught |
+| rewrites the whole chain and recomputes every hash | **not caught** | caught | caught |
+| quietly deletes the newest decisions | **not caught** | caught | not caught |
+
+A hash chain alone only proves the history is internally consistent. To catch the last two rows:
+
+- **Anchor** the head: copy the id of the latest decision (`oalp log -n 1`) somewhere the agent cannot write: a ticket, an email to your auditor, a daily report. Later, `oalp verify --expect <that id>` fails if that decision was rewritten or deleted.
+- **Sign** every decision with a key the agent never sees (below). A rewritten chain cannot be re-signed without that key.
+
+Use both for the strongest guarantee.
+
 ## Quick start
 
 ```bash
@@ -47,6 +63,20 @@ oalp log --oneline
 oalp show HEAD
 oalp verify          # OK: every decision hash and parent link checks out
 ```
+
+### Signing decisions
+
+```bash
+pip install -e ".[sign]"
+oalp keygen oalp-signing.pem        # prints the public key; keep the .pem secret, never commit it
+
+export OALP_SIGNING_KEY=oalp-signing.pem   # every commit (CLI, Python, MCP server) is now signed
+oalp commit --agent ops-bot -m "Restart service"
+
+oalp verify --trusted-key <public key>     # or set OALP_TRUSTED_KEYS=key1,key2
+```
+
+Keep the private key with the host that runs the MCP server or SDK, not anywhere the agent itself can read files. Auditors only need the public key.
 
 ### From Python
 
@@ -74,13 +104,16 @@ pip install -e ".[mcp]"
 OALP_ROOT=./agent-logs oalp-mcp
 ```
 
-This exposes `oalp_commit`, `oalp_log`, `oalp_show`, `oalp_branch` and `oalp_verify` as MCP tools, so any MCP-capable agent or host can log and query decisions with no custom glue code.
+This exposes `oalp_commit`, `oalp_log`, `oalp_show`, `oalp_branch` and `oalp_verify` as MCP tools, so any MCP-capable agent or host can log and query decisions with no custom glue code. Several agents can write to the same repository at once: commits are serialised with a lock file, so none are lost.
+
+Set `OALP_SIGNING_KEY` in the server's environment to sign everything it records.
 
 ## Roadmap
 
 - [x] v0.1 draft spec: record format, hashing, storage layout
 - [x] Reference implementation: Python library, CLI, MCP server, tests
-- [ ] Signed decisions (Ed25519) and external anchoring of branch heads
+- [x] Signed decisions (Ed25519) and anchoring of branch heads (`verify --expect`)
+- [ ] Publishing anchors automatically (transparency log, webhook)
 - [ ] `push` / `pull` to share decision logs between systems and auditors
 - [ ] TypeScript SDK
 - [ ] Redaction that keeps logs verifiable
@@ -93,9 +126,9 @@ This exposes `oalp_commit`, `oalp_log`, `oalp_show`, `oalp_branch` and `oalp_ver
 OALP is at an early stage, so this is the best time to shape it. Open an issue to discuss the design, propose fields or share your use case, especially if you run agents in a regulated environment.
 
 ```bash
-pip install -e ".[dev]" && pytest
+pip install -e ".[dev,mcp]" && pytest
 ```
 
 ## License
 
-[Apache License 2.0](LICENSE). Created and maintained by [Shaik Nayeem Ahmed](https://github.com/shaiknayeem2001).
+[Apache License 2.0](LICENSE). Created and maintained by [Shaik Nayeem Ahmed](https://github.com/dev-nayeem).

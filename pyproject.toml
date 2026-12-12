@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oalp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open Agent Logging Protocol: git for AI agent decisions."
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -14,14 +14,15 @@ dependencies = []
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.2"]
-dev = ["pytest>=8"]
+sign = ["cryptography>=42"]
+dev = ["pytest>=8", "cryptography>=42"]
 
 [project.scripts]
 oalp = "oalp.cli:main"
 oalp-mcp = "oalp.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/shaiknayeem2001/oalp"
+Homepage = "https://github.com/dev-nayeem/oalp"
 
 [tool.setuptools.packages.find]
 where = ["src"]
