@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,9 +7,21 @@ name = "oalp"
 version = "0.2.0"
 description = "Open Agent Logging Protocol: git for AI agent decisions."
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Shaik Nayeem Ahmed" }]
 requires-python = ">=3.10"
+keywords = ["ai-agents", "audit-log", "mcp", "model-context-protocol", "llm", "tamper-evident", "provenance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+    "Topic :: System :: Logging",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -23,6 +35,9 @@ oalp-mcp = "oalp.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/dev-nayeem/oalp"
+Repository = "https://github.com/dev-nayeem/oalp"
+Issues = "https://github.com/dev-nayeem/oalp/issues"
+Specification = "https://github.com/dev-nayeem/oalp/blob/main/SPEC.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
