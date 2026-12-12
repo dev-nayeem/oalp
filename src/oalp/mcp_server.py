@@ -6,19 +6,33 @@ Run:  oalp-mcp            (stdio transport; repository in the current directory)
 
 from __future__ import annotations
 
+import functools
 import os
 
 from .core import OALPError, Repository
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import MCPServer as _Server
+    from mcp.server.mcpserver.exceptions import ToolError
 except ImportError:
     try:  # MCP Python SDK 1.x
         from mcp.server.fastmcp import FastMCP as _Server
+        from mcp.server.fastmcp.exceptions import ToolError
     except ImportError as e:  # pragma: no cover
         raise SystemExit("The MCP server needs the 'mcp' package: pip install 'oalp[mcp]'") from e
 
 mcp = _Server("oalp")
+
+
+def _tool(fn):
+    """Register an MCP tool whose OALP errors reach the agent as readable messages."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except OALPError as e:
+            raise ToolError(str(e)) from e
+    return mcp.tool()(wrapper)
 
 
 def _repo() -> Repository:
@@ -29,7 +43,7 @@ def _repo() -> Repository:
     return repo
 
 
-@mcp.tool()
+@_tool
 def oalp_commit(agent_id: str, intent: str, reasoning: str | None = None,
                 action: dict | None = None, outcome: dict | None = None,
                 context: list | None = None, alternatives: list | None = None,
@@ -40,28 +54,30 @@ def oalp_commit(agent_id: str, intent: str, reasoning: str | None = None,
                           outcome=outcome, context=context, alternatives=alternatives, branch=branch)
 
 
-@mcp.tool()
+@_tool
 def oalp_log(ref: str | None = None, limit: int = 20) -> list[dict]:
     """Return decision history, newest first, for a branch or decision id."""
     return list(_repo().log(ref, limit))
 
 
-@mcp.tool()
+@_tool
 def oalp_show(ref: str) -> dict:
     """Return one decision record in full."""
     return _repo().read(ref)
 
 
-@mcp.tool()
+@_tool
 def oalp_branch(name: str, start: str | None = None) -> str:
     """Create a branch (e.g. one per agent run or task) starting from a decision."""
     return _repo().create_branch(name, start)
 
 
-@mcp.tool()
-def oalp_verify(ref: str | None = None) -> dict:
-    """Check the log's integrity. Any edit to a past decision is reported."""
-    issues = _repo().verify(ref)
+@_tool
+def oalp_verify(ref: str | None = None, expect: list[str] | None = None) -> dict:
+    """Check the log's integrity. Any edit to a past decision is reported.
+    expect: decision ids saved earlier that must still be in the history.
+    Signatures are checked against the keys in OALP_TRUSTED_KEYS, when set."""
+    issues = _repo().verify(ref, expect=expect or ())
     return {"ok": not issues, "issues": [str(i) for i in issues]}
 
 
