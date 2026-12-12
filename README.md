@@ -1,6 +1,6 @@
 # OALP: Open Agent Logging Protocol
 
-[![PyPI](https://img.shields.io/pypi/v/oalp)](https://pypi.org/project/oalp/) [![Python](https://img.shields.io/pypi/pyversions/oalp)](https://pypi.org/project/oalp/) [![tests](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml/badge.svg)](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/dev-nayeem/oalp/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/oalp-core)](https://pypi.org/project/oalp-core/) [![Python](https://img.shields.io/pypi/pyversions/oalp-core)](https://pypi.org/project/oalp-core/) [![tests](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml/badge.svg)](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/dev-nayeem/oalp/blob/main/LICENSE)
 
 **Git for AI agent decisions.** An open standard for immutable, auditable records of what AI agents decide, why they decide it, and what they do, built on the Model Context Protocol (MCP).
 
@@ -52,13 +52,13 @@ Use both for the strongest guarantee.
 ## Install
 
 ```bash
-pip install oalp                 # library + `oalp` CLI, no dependencies
-pip install "oalp[sign]"         # + Ed25519 signing
-pip install "oalp[mcp]"          # + MCP server (`oalp-mcp`)
-pip install "oalp[sign,mcp]"     # everything
+pip install oalp-core                 # library + `oalp` CLI, no dependencies
+pip install "oalp-core[sign]"         # + Ed25519 signing
+pip install "oalp-core[mcp]"          # + MCP server (`oalp-mcp`)
+pip install "oalp-core[sign,mcp]"     # everything
 ```
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. The package installs as `oalp-core`; in Python you `import oalp`, and the commands are `oalp` and `oalp-mcp`.
 
 ## Quick start
 
@@ -79,7 +79,7 @@ oalp verify          # OK: every decision hash and parent link checks out
 ### Signing decisions
 
 ```bash
-pip install "oalp[sign]"
+pip install "oalp-core[sign]"
 oalp keygen oalp-signing.pem        # prints the public key; keep the .pem secret, never commit it
 
 export OALP_SIGNING_KEY=oalp-signing.pem   # every commit (CLI, Python, MCP server) is now signed
@@ -112,7 +112,7 @@ assert repo.verify() == []
 ### As an MCP server
 
 ```bash
-pip install "oalp[mcp]"
+pip install "oalp-core[mcp]"
 OALP_ROOT=./agent-logs oalp-mcp
 ```
 
