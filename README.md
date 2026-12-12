@@ -1,8 +1,10 @@
 # OALP: Open Agent Logging Protocol
 
+[![PyPI](https://img.shields.io/pypi/v/oalp)](https://pypi.org/project/oalp/) [![Python](https://img.shields.io/pypi/pyversions/oalp)](https://pypi.org/project/oalp/) [![tests](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml/badge.svg)](https://github.com/dev-nayeem/oalp/actions/workflows/tests.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/dev-nayeem/oalp/blob/main/LICENSE)
+
 **Git for AI agent decisions.** An open standard for immutable, auditable records of what AI agents decide, why they decide it, and what they do, built on the Model Context Protocol (MCP).
 
-> **Status: early draft (v0.2).** The [spec](SPEC.md) and a working Python reference implementation are here. The design is open for feedback. Please open an issue.
+> **Status: early draft (v0.2).** The [spec](https://github.com/dev-nayeem/oalp/blob/main/SPEC.md) and a working Python reference implementation are here. The design is open for feedback. Please [open an issue](https://github.com/dev-nayeem/oalp/issues).
 
 ## Why OALP?
 
@@ -47,10 +49,20 @@ A hash chain alone only proves the history is internally consistent. To catch th
 
 Use both for the strongest guarantee.
 
+## Install
+
+```bash
+pip install oalp                 # library + `oalp` CLI, no dependencies
+pip install "oalp[sign]"         # + Ed25519 signing
+pip install "oalp[mcp]"          # + MCP server (`oalp-mcp`)
+pip install "oalp[sign,mcp]"     # everything
+```
+
+Requires Python 3.10 or newer.
+
 ## Quick start
 
 ```bash
-pip install -e .            # from a clone of this repo
 oalp init
 
 oalp commit --agent billing-agent --model claude-opus \
@@ -67,7 +79,7 @@ oalp verify          # OK: every decision hash and parent link checks out
 ### Signing decisions
 
 ```bash
-pip install -e ".[sign]"
+pip install "oalp[sign]"
 oalp keygen oalp-signing.pem        # prints the public key; keep the .pem secret, never commit it
 
 export OALP_SIGNING_KEY=oalp-signing.pem   # every commit (CLI, Python, MCP server) is now signed
@@ -100,13 +112,26 @@ assert repo.verify() == []
 ### As an MCP server
 
 ```bash
-pip install -e ".[mcp]"
+pip install "oalp[mcp]"
 OALP_ROOT=./agent-logs oalp-mcp
 ```
 
 This exposes `oalp_commit`, `oalp_log`, `oalp_show`, `oalp_branch` and `oalp_verify` as MCP tools, so any MCP-capable agent or host can log and query decisions with no custom glue code. Several agents can write to the same repository at once: commits are serialised with a lock file, so none are lost.
 
 Set `OALP_SIGNING_KEY` in the server's environment to sign everything it records.
+
+To use it from an MCP host such as Claude Desktop or Cursor, add it to the host's MCP config:
+
+```json
+{
+  "mcpServers": {
+    "oalp": {
+      "command": "oalp-mcp",
+      "env": { "OALP_ROOT": "/path/to/agent-logs" }
+    }
+  }
+}
+```
 
 ## Roadmap
 
@@ -123,12 +148,15 @@ Set `OALP_SIGNING_KEY` in the server's environment to sign everything it records
 
 ## Contributing
 
-OALP is at an early stage, so this is the best time to shape it. Open an issue to discuss the design, propose fields or share your use case, especially if you run agents in a regulated environment.
+OALP is at an early stage, so this is the best time to shape it. [Open an issue](https://github.com/dev-nayeem/oalp/issues) to discuss the design, propose fields or share your use case, especially if you run agents in a regulated environment.
 
 ```bash
-pip install -e ".[dev,mcp]" && pytest
+git clone https://github.com/dev-nayeem/oalp.git
+cd oalp
+pip install -e ".[dev,mcp]"
+pytest
 ```
 
 ## License
 
-[Apache License 2.0](LICENSE). Created and maintained by [Shaik Nayeem Ahmed](https://github.com/dev-nayeem).
+[Apache License 2.0](https://github.com/dev-nayeem/oalp/blob/main/LICENSE). Created and maintained by [Shaik Nayeem Ahmed](https://github.com/dev-nayeem).
