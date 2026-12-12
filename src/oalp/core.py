@@ -77,14 +77,14 @@ def check_branch_name(name: str) -> str:
     return name
 
 
-# ----- signing (optional: pip install 'oalp[sign]') ---------------------------
+# ----- signing (optional: pip install 'oalp-core[sign]') ---------------------------
 
 def _crypto():
     try:
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric import ed25519
     except ImportError as e:
-        raise OALPError("signing needs the 'cryptography' package: pip install 'oalp[sign]'") from e
+        raise OALPError("signing needs the 'cryptography' package: pip install 'oalp-core[sign]'") from e
     return serialization, ed25519
 
 

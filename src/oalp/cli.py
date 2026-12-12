@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--trusted-key", action="append", dest="trusted_keys", metavar="PUBKEY",
                    help="Ed25519 public key (hex); every decision must be signed by one (repeatable)")
 
-    k = sub.add_parser("keygen", help="create an Ed25519 signing key (needs oalp[sign])")
+    k = sub.add_parser("keygen", help="create an Ed25519 signing key (needs oalp-core[sign])")
     k.add_argument("path", help="where to write the private key, e.g. oalp-signing.pem")
 
     blob = sub.add_parser("blob", help="store a large context item (reads stdin)")

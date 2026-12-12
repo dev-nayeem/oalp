@@ -19,7 +19,7 @@ except ImportError:
         from mcp.server.fastmcp import FastMCP as _Server
         from mcp.server.fastmcp.exceptions import ToolError
     except ImportError as e:  # pragma: no cover
-        raise SystemExit("The MCP server needs the 'mcp' package: pip install 'oalp[mcp]'") from e
+        raise SystemExit("The MCP server needs the 'mcp' package: pip install 'oalp-core[mcp]'") from e
 
 mcp = _Server("oalp")
 

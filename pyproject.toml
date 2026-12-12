@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "oalp"
+name = "oalp-core"
 version = "0.2.0"
 description = "Open Agent Logging Protocol: git for AI agent decisions."
 readme = "README.md"
